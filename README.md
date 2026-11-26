@@ -1,49 +1,30 @@
-![Evolutionary Robotics](assets/banner.svg)
+# Evolutionary robotics in PyBullet
 
-# Evolutionary Robotics
+Evolve articulated creatures on a fixed hill and measure the rise in the terrain supporting their bodies. The headless runner and the GUI now use the same mesh, spawn position, gravity and simulation timestep.
 
-Genetic search over simulated robot bodies and motor controllers, evaluated in a PyBullet terrain environment.
+![Supported terrain gain for five random seeds](results/terrain-trials.png)
 
-**Python · PyBullet · NumPy · evolutionary optimization**
+## What the runs show
 
-## What to explore
+Five runs used seeds 7, 17, 27, 37 and 47, six creatures, 30 generations and 240 simulation steps per creature. Across 900 trials, the best gains in the final generation ranged from **0.735 to 2.114 m**. The velocity and nonfinite checks rejected zero trials. Elitism carries the best genome forward, so an increasing best-of-generation line alone cannot establish that this search beats random sampling. [All 150 generation summaries](results/terrain-trials.csv)
 
-| Component | Role |
-| --- | --- |
-| `genome.py` | Decode genes, crossover, mutation and CSV serialization |
-| `creature.py` | Construct articulated URDF bodies and motor waveforms |
-| `population.py` | Maintain a population and sample parents by fitness |
-| `simulation.py` | Headless physics, terrain, motor updates and height tracking |
-| `run_experiment.py` | Small seeded experiment with CSV output |
-| `historical/` | Recovered experiment log, clearly separate from new smoke runs |
+The objective measures supported contact height after settling. A long limb can reach a higher patch while the body stays near the foot of the hill. Assessing locomotion would also require displacement and a comparison with a random-search baseline.
 
-## Quick start
-
-Use **Python 3.11** in a virtual environment.
+## Reproduce one run
 
 ```bash
 python -m pip install -r requirements.txt
-python run_experiment.py --population 6 --generations 3 --steps 240 --seed 42
-python -m unittest test_genome test_population test_creature -v
+python run_experiment.py --population 6 --generations 30 --steps 240 --seed 17 --output outputs/seed-17.csv
+python -m unittest discover -p 'test_*.py'
 ```
 
-Results are written to `outputs/smoke.csv`. Increase population, generations and physics steps deliberately: simulation cost grows with all three. `cw-envt.py` provides the recovered GUI environment and requires a graphical desktop. Historical experiment scripts are retained in `legacy_experiments/`; add the repository root to `PYTHONPATH` when running them. Terrain regeneration additionally needs `requirements-terrain.txt`.
+Use Python 3.11. Change `--seed` to regenerate another line. To watch a creature on a desktop, run `python cw-envt.py --seed 17`.
 
-## Method
+## How fitness is measured
 
-Genes determine morphology and motor parameters. Each creature becomes a URDF model, runs under gravity in a bounded terrain, and receives height-based fitness. Fitness-weighted selection, crossover, point mutation, growth/shrink mutation and elitism form the next generation. The maintained runner adds an explicit seed and bounded default workload.
+1. Build a 20 m arena and an unscaled, concave hill mesh. Cast vertical rays across every link's footprint and check clearance before release.
+2. Settle the creature for 180 physics steps. Use its highest valid supporting contact as baseline. When a creature settles later, use its first valid contact.
+3. Track positive changes in the height of floor or hill contacts carrying upward load. Ignore airborne peaks and wall contacts. Reject nonfinite states or base speeds above 25 m/s.
+4. Use fitness-weighted selection, crossover, mutation and elitism to generate the next population.
 
-## Verification
-
-**38 recovered unit checks passed** after updating outdated API/CSV expectations. A headless two-creature, two-generation, 120-step-per-creature run also completed. Tested with Python 3.11.18, PyBullet 3.2.7 and NumPy 2.4.6.
-
-Preparation fixes preserve motor phase between updates, accept NumPy/list mutation inputs and CSV rows, and resolve terrain relative to the source directory. This changes execution relative to older saved logs.
-
-## Limits and next experiments
-
-Height alone is an imperfect objective: initial placement, morphology and contact dynamics can influence the score. A short successful run does not establish learning or robust climbing. Compare multiple seeds, equal simulation budgets, morphology constraints and alternative fitness definitions before making performance claims. Recovered 1,000-generation logs were not rerun in this preparation pass.
-
-
-## Source and maintenance
-
-Recovered implementations from Shahzaib Naeem’s project backups, maintained for public review. See [SOURCES.md](SOURCES.md) for origins, third-party components and preparation changes. Run records describe software checks, not independently validated research outcomes.
+The [historical CSV](historical/) used an oversized terrain and a base-height score. Its roughly 967 m peak is a simulator artefact. It cannot be compared with the new trials or cited as a climbing result. [Project sources and framework](SOURCES.md)

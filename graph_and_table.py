@@ -18,7 +18,7 @@ try:
     plt.plot(data['generation'], data['mean_z'], label='Mean Z Achieved')
     plt.xlabel('Generation')
     plt.ylabel('Z Achieved (Simulation Units)') # Added units for clarity
-    plt.title('Figure 1: Evolution of Fittest and Mean Z Achieved Over Generations (Fixed Body, Evolving Motors)') # More descriptive title with Figure number
+    plt.title('Figure 1: Evolution of Fittest and Mean Z Achieved Over Generations (Historical simulation, unverified physics)') # More descriptive title with Figure number
     plt.legend(loc='lower right') # Specify legend location for clarity
     plt.grid(True)
     plt.tight_layout()
@@ -31,7 +31,7 @@ try:
     plt.plot(data['generation'], data['max_links'], label='Max Links')
     plt.xlabel('Generation')
     plt.ylabel('Number of Links (Count)') # Added units for clarity
-    plt.title('Figure 2: Evolution of Mean and Max Links Over Generations (Fixed Body, Evolving Motors)') # More descriptive title with Figure number
+    plt.title('Figure 2: Evolution of Mean and Max Links Over Generations (Historical simulation, unverified physics)') # More descriptive title with Figure number
     plt.legend(loc='lower right') # Specify legend location for clarity
     plt.grid(True)
     plt.tight_layout()

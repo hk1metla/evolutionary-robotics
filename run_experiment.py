@@ -20,13 +20,13 @@ def main():
     args.output.parent.mkdir(parents=True,exist_ok=True)
     try:
         with args.output.open('w',newline='') as f:
-            writer=csv.writer(f);writer.writerow(['generation','fittest_z','mean_z','seed','steps'])
+            writer=csv.writer(f);writer.writerow(['generation','max_ground_gain_m','mean_ground_gain_m','seed','steps','invalid_trials'])
             for generation in range(args.generations):
                 for cr in pop.creatures:sim.run_creature(cr,args.steps)
-                fits=np.array([cr.get_max_z_achieved() for cr in pop.creatures],dtype=float)
+                fits=np.array([cr.ground_gain for cr in pop.creatures],dtype=float)
                 if not np.isfinite(fits).all():raise RuntimeError('non-finite fitness')
-                writer.writerow([generation,float(fits.max()),float(fits.mean()),args.seed,args.steps])
-                print(f'generation={generation} max_height={fits.max():.4f} mean_height={fits.mean():.4f}')
+                writer.writerow([generation,float(fits.max()),float(fits.mean()),args.seed,args.steps,sum(cr.invalid_trial for cr in pop.creatures)])
+                print(f'generation={generation} max_ground_gain={fits.max():.4f} mean_ground_gain={fits.mean():.4f}')
                 weights=population.Population.get_fitness_map(np.maximum(fits,0)+1e-9)
                 elite=pop.creatures[int(np.argmax(fits))].dna.copy();children=[]
                 for _ in range(args.population):
